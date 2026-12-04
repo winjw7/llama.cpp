@@ -61,12 +61,12 @@ class Qwen4ExpTextModel(_Qwen35MRopeMixin, _LinearAttentionVReorderBase):
         # no tokenizer.json at the root: load the one in tokenizer-compat/
         compat = self.dir_model / "tokenizer-compat"
         if (self.dir_model / "tokenizer.json").is_file() or not (compat / "tokenizer.json").is_file():
-            super().set_vocab()
+            super(type(self), self).set_vocab()
             return
         dir_model = self.dir_model
         self.dir_model = compat
         try:
-            super().set_vocab()
+            super(type(self), self).set_vocab()
         finally:
             self.dir_model = dir_model
 
