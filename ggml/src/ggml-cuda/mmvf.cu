@@ -930,6 +930,12 @@ bool ggml_cuda_should_use_mmvf(const ggml_tensor * src0, ggml_type type_src1, in
         case GGML_TYPE_F32:
             if (GGML_CUDA_CC_IS_NVIDIA(cc)) {
                 if (ampere_mma_available(cc)) {
+                    // Thin F32 matrices (e.g. MoE routers [2048x256] or scalar gates [2048x1])
+                    // launch only 1-2 blocks under MMF or fall back to cuBLAS; stay on full-occupancy
+                    // FP32 MMVF through MMVF_MAX_BATCH_SIZE (8).
+                    if (src0_ne[1] <= 512) {
+                        return ne11 <= MMVF_MAX_BATCH_SIZE;
+                    }
                     return ne11 <= 3;
                 }
                 if (cc >= GGML_CUDA_CC_TURING) {
